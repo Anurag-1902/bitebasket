@@ -1,0 +1,232 @@
+# =====================================================================
+# BiteBasket - local development stack
+#
+# Unit 4, the Dockerfile/Compose key decision: a Dockerfile builds an
+# image, Compose runs things locally. So every service has its own
+# Dockerfile, and this file only wires them together.
+#
+#   docker compose up --build        (or: make start)
+#
+# Nine containers: a frontend, a gateway, six services, PostgreSQL and
+# RabbitMQ. Every service waits for the infrastructure to pass its own
+# health check before starting, so a cold start works on the first try.
+# =====================================================================
+
+name: bitebasket
+
+# ---------------------------------------------------------------------
+# Shared fragments. Repeating the same six environment variables nine
+# times is how compose files become unmaintainable.
+# ---------------------------------------------------------------------
+x-service-common: &service-common
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+  networks:
+    - bitebasket
+
+x-service-env: &service-env
+  JWT_SECRET: ${JWT_SECRET:-bitebasket-local-dev-secret-change-this-before-anything-real}
+  JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+  JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-720}
+  RABBITMQ_URL: amqp://${RABBITMQ_USER:-bitebasket}:${RABBITMQ_PASSWORD:-bitebasket}@rabbitmq:5672/
+  HEALTH_CACHE_MS: ${HEALTH_CACHE_MS:-10000}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  # ===================================================================
+  # infrastructure
+  # ===================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: bitebasket-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Runs once, on an empty data directory, and creates one database
+      # and one login per service.
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - bitebasket
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: bitebasket-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-bitebasket}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-bitebasket}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    networks:
+      - bitebasket
+
+  # ===================================================================
+  # business microservices
+  # ===================================================================
+  user-service:
+    <<: *service-common
+    build: ./services/user-service
+    container_name: bitebasket-user
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://user_svc:user_pass@postgres:5432/user_db
+    ports:
+      - "8001:8001"
+
+  restaurant-service:
+    <<: *service-common
+    build: ./services/restaurant-service
+    container_name: bitebasket-restaurant
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://restaurant_svc:restaurant_pass@postgres:5432/restaurant_db
+    ports:
+      - "8002:8002"
+
+  order-service:
+    <<: *service-common
+    build: ./services/order-service
+    container_name: bitebasket-order
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://order_svc:order_pass@postgres:5432/order_db
+      # The order service's one synchronous dependency.
+      RESTAURANT_SERVICE_URL: http://restaurant-service:8002
+      TAX_RATE: ${TAX_RATE:-0.05}
+    ports:
+      - "8003:8003"
+
+  payment-service:
+    <<: *service-common
+    build: ./services/payment-service
+    container_name: bitebasket-payment
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://payment_svc:payment_pass@postgres:5432/payment_db
+      # Drop this to 0 to force failures and watch the saga compensate.
+      PAYMENT_SUCCESS_RATE: ${PAYMENT_SUCCESS_RATE:-0.85}
+    ports:
+      - "8004:8004"
+
+  delivery-service:
+    <<: *service-common
+    build: ./services/delivery-service
+    container_name: bitebasket-delivery
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://delivery_svc:delivery_pass@postgres:5432/delivery_db
+    ports:
+      - "8005:8005"
+
+  notification-service:
+    <<: *service-common
+    build: ./services/notification-service
+    container_name: bitebasket-notification
+    environment:
+      <<: *service-env
+      # A SQLite file, not PostgreSQL. A different engine for a different
+      # service, which is why this one has no database credentials at all.
+      DATABASE_URL: sqlite:////app/data/notification.db
+    volumes:
+      - notification_data:/app/data
+    ports:
+      - "8006:8006"
+
+  # ===================================================================
+  # edge
+  # ===================================================================
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: bitebasket-gateway
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-bitebasket-local-dev-secret-change-this-before-anything-real}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      USER_SERVICE_URL: http://user-service:8001
+      RESTAURANT_SERVICE_URL: http://restaurant-service:8002
+      ORDER_SERVICE_URL: http://order-service:8003
+      PAYMENT_SERVICE_URL: http://payment-service:8004
+      DELIVERY_SERVICE_URL: http://delivery-service:8005
+      NOTIFICATION_SERVICE_URL: http://notification-service:8006
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    # The gateway starts as soon as the services are up, but it does not
+    # need them to be healthy: it answers 503 for whatever is missing and
+    # keeps serving everything else. That is fault isolation, and it is
+    # also what makes the Service Monitor page useful.
+    depends_on:
+      - user-service
+      - restaurant-service
+      - order-service
+      - payment-service
+      - delivery-service
+      - notification-service
+    networks:
+      - bitebasket
+
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
+    container_name: bitebasket-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    networks:
+      - bitebasket
+
+  # ===================================================================
+  # tooling (not started by `up`; used by `make test` and `make lint`)
+  # ===================================================================
+  tests:
+    profiles: ["tools"]
+    build: ./tests
+    container_name: bitebasket-tests
+    environment:
+      GATEWAY_URL: http://api-gateway:8000
+      RESTAURANT_SERVICE_URL: http://restaurant-service:8002
+      JWT_SECRET: ${JWT_SECRET:-bitebasket-local-dev-secret-change-this-before-anything-real}
+    volumes:
+      - ./tests:/app/tests:ro
+      - ./services:/app/services:ro
+    networks:
+      - bitebasket
+
+networks:
+  bitebasket:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  notification_data:

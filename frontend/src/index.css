@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light; /* light theme only, as specified */
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  /* A visible focus ring everywhere, in the accent colour. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-carrot ring-offset-2 ring-offset-cream;
+  }
+
+  ::selection {
+    @apply bg-carrot-light text-carrot-dark;
+  }
+}
+
+@layer components {
+  /* ---------------------------- layout ---------------------------- */
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-title {
+    @apply font-display text-xl font-semibold text-ink sm:text-2xl;
+  }
+
+  .section-subtitle {
+    @apply mt-1 text-sm text-slate;
+  }
+
+  /* ----------------------------- cards ---------------------------- */
+  .card {
+    @apply rounded-card border border-hairline bg-white shadow-card;
+  }
+
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-lift;
+  }
+
+  /* ---------------------------- buttons --------------------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+           px-5 py-2.5 text-sm font-semibold transition
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-carrot text-white hover:bg-carrot-dark active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply btn border border-hairline bg-white text-ink hover:border-carrot hover:text-carrot-dark;
+  }
+
+  .btn-ghost {
+    @apply btn text-slate hover:bg-sand hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply btn border border-red-200 bg-white text-chilli hover:bg-red-50;
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  /* ----------------------------- forms ---------------------------- */
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-hairline bg-white px-4 py-2.5 text-sm text-ink
+           placeholder:text-slate/70 focus:border-carrot focus:outline-none
+           focus:ring-2 focus:ring-carrot/20;
+  }
+
+  .select {
+    @apply input appearance-none bg-white pr-10;
+  }
+
+  /* ----------------------------- pills ---------------------------- */
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1
+           text-[11px] font-semibold uppercase tracking-wide;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border
+           border-hairline bg-white px-3.5 py-1.5 text-sm font-medium text-slate
+           transition hover:border-carrot hover:text-carrot-dark;
+  }
+
+  .chip-active {
+    @apply border-carrot bg-carrot text-white hover:bg-carrot-dark hover:text-white;
+  }
+
+  /* --------------------------- skeletons -------------------------- */
+  .skeleton {
+    @apply animate-shimmer rounded-lg bg-sand;
+    background-image: linear-gradient(
+      90deg,
+      theme('colors.sand') 0%,
+      #fff 40%,
+      theme('colors.sand') 80%
+    );
+    background-size: 480px 100%;
+    background-repeat: no-repeat;
+  }
+
+  /* -------------------- admin table conventions ------------------- */
+  .table-wrap {
+    @apply overflow-x-auto rounded-card border border-hairline bg-white;
+  }
+
+  .table {
+    @apply w-full min-w-[720px] border-collapse text-sm;
+  }
+
+  .table th {
+    @apply border-b border-hairline bg-sand px-4 py-3 text-left text-[11px]
+           font-semibold uppercase tracking-wide text-slate;
+  }
+
+  .table td {
+    @apply border-b border-hairline px-4 py-3 align-middle text-ink;
+  }
+
+  .table tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+/* A single decorative flourish, used behind the hero. */
+.hero-glow {
+  background:
+    radial-gradient(60% 70% at 85% 25%, rgba(232, 121, 62, 0.14) 0%, transparent 60%),
+    radial-gradient(45% 55% at 10% 85%, rgba(80, 122, 88, 0.1) 0%, transparent 65%);
+}
+
+/* Hide scrollbars on the horizontal category rail without losing scroll. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

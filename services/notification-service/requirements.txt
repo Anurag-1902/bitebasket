@@ -1,0 +1,11 @@
+# notification-service owns its own dependency list.
+# Note there is no psycopg here: this service stores its data in SQLite,
+# not PostgreSQL. Different engine, different dependency set - which is
+# the point of embedding your own data.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy==2.0.36
+pydantic==2.10.4
+pydantic-settings==2.7.0
+PyJWT==2.10.1
+pika==1.3.2

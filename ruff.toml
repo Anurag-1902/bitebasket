@@ -1,0 +1,29 @@
+# Lint configuration for every backend service.
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # import sorting
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "C4",   # comprehensions
+    "SIM",  # simplify
+    "RET",  # return style
+]
+ignore = [
+    "E501",    # line length is handled by the formatter, not the linter
+    "B008",    # FastAPI's Depends() in a default argument is the framework's idiom
+    "SIM108",  # a ternary is not always clearer than an if/else
+]
+
+[lint.per-file-ignores]
+# Seeds are long literal tables; that is the point of them.
+"**/seed.py" = ["E501"]
+# Tests reach into service internals on purpose.
+"tests/**" = ["E402", "F401"]
+
+[lint.isort]
+known-first-party = ["app"]

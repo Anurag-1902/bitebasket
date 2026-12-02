@@ -1,0 +1,52 @@
+"""Event consumers for the delivery service.
+
+Queue: `delivery-service.events` (durable).
+Bindings: order.confirmed  -> assign a partner
+          order.cancelled  -> release the partner (saga compensation)
+"""
+
+from __future__ import annotations
+
+import logging
+import uuid
+
+from . import service
+from .database import new_session
+from .events import claim_event, start_consumer
+
+log = logging.getLogger("consumers")
+
+QUEUE = "delivery-service.events"
+ROUTING_KEYS = ["order.confirmed", "order.cancelled"]
+
+
+def _handle(event: dict) -> None:
+    event_id = str(event.get("event_id", ""))
+    event_type = str(event.get("event_type", ""))
+    data = event.get("data") or {}
+
+    db = new_session()
+    try:
+        if not claim_event(db, event_id, event_type):
+            return
+
+        if not data.get("order_id"):
+            log.warning("%s carried no order_id", event_type)
+            db.commit()
+            return
+
+        if event_type == "order.confirmed":
+            service.assign(db, data)
+        elif event_type == "order.cancelled":
+            service.release_for_cancelled_order(db, uuid.UUID(data["order_id"]))
+
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+def start() -> None:
+    start_consumer(QUEUE, ROUTING_KEYS, _handle)

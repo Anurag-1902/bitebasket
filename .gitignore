@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Environment (12-factor: config lives in the environment, never in git)
+.env
+*.env.local
+
+# Service-owned local data
+services/notification-service/data/*.db
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
