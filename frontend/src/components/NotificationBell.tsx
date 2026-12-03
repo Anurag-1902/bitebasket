@@ -60,7 +60,7 @@ export default function NotificationBell({ signedIn }: { signedIn: boolean }) {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-[22rem] origin-top-right animate-fade-up overflow-hidden rounded-card border border-hairline bg-white shadow-lift">
+        <div className="absolute right-0 z-50 mt-2 w-[22rem] origin-top-right animate-fade-up overflow-hidden rounded-card border border-hairline bg-surface shadow-lift">
           <header className="flex items-center justify-between border-b border-hairline bg-sand px-4 py-3">
             <div>
               <p className="text-sm font-semibold text-ink">Notifications</p>
@@ -125,7 +125,7 @@ function Row({ item, onRead }: { item: Notification; onRead: () => void }) {
         }}
         className="flex w-full gap-3 px-4 py-3 text-left transition hover:bg-sand"
       >
-        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-carrot-dark">
+        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface text-carrot-dark">
           <Icon className="h-4 w-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">

@@ -30,7 +30,7 @@ export default function Home() {
       <section className="hero-glow border-b border-hairline bg-sand/60">
         <div className="shell grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
           <div className="animate-fade-up">
-            <span className="pill bg-white text-carrot-dark">
+            <span className="pill bg-surface text-carrot-dark">
               <Bike className="h-3.5 w-3.5" aria-hidden />
               Now delivering across Bengaluru
             </span>
@@ -309,7 +309,7 @@ function Offer({
   const styles = {
     carrot: 'bg-carrot text-white',
     leaf: 'bg-leaf text-white',
-    sand: 'border border-hairline bg-white text-ink',
+    sand: 'border border-hairline bg-surface text-ink',
   }[tone]
   const badgeStyles = {
     carrot: 'bg-white/20 text-white',
@@ -340,7 +340,7 @@ function Step({
   return (
     <li className="relative">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-carrot shadow-card">
+        <span className="grid h-11 w-11 place-items-center rounded-xl bg-surface text-carrot shadow-card">
           {icon}
         </span>
         <span className="font-display text-3xl font-bold text-hairline">{index}</span>

@@ -236,7 +236,7 @@ export default function Profile() {
                           type="button"
                           aria-label={`Delete ${address.label}`}
                           onClick={() => deleteAddress.mutate(address.id)}
-                          className="grid h-8 w-8 place-items-center rounded-full text-slate transition hover:bg-red-50 hover:text-chilli"
+                          className="grid h-8 w-8 place-items-center rounded-full text-slate transition hover:bg-danger-soft hover:text-chilli"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden />
                         </button>

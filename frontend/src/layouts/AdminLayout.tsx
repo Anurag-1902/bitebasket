@@ -9,6 +9,7 @@ import {
 import { Link, NavLink, Outlet } from 'react-router-dom'
 
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 import { useAuth } from '../store/auth'
 
 /* The admin area is a section of the same React app, not a second
@@ -26,7 +27,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-sand">
-      <header className="border-b border-hairline bg-white">
+      <header className="border-b border-hairline bg-surface">
         <div className="shell flex h-16 items-center gap-4">
           <Link to="/admin" aria-label="Admin dashboard">
             <Logo />
@@ -35,6 +36,7 @@ export default function AdminLayout() {
 
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm text-slate sm:inline">{user?.email}</span>
+            <ThemeToggle />
             <Link to="/" className="btn-secondary btn-sm">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
               Customer site

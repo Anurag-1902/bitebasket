@@ -131,7 +131,7 @@ function Marker({ state }: { state: State }) {
     )
   }
   return (
-    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-hairline bg-white">
+    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-hairline bg-surface">
       <span className="h-2 w-2 rounded-full bg-hairline" />
     </span>
   )

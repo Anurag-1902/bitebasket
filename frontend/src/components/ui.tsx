@@ -75,7 +75,7 @@ export function ErrorNote({ message, className = '' }: { message: string; classN
   return (
     <div
       role="alert"
-      className={`flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-chilli ${className}`}
+      className={`flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-chilli ${className}`}
     >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>{message}</span>

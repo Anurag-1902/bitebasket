@@ -100,7 +100,7 @@ export default function AdminRestaurants() {
             <div className="relative h-32 bg-sand">
               <FoodArt imageKey={restaurant.image_key} name={restaurant.name} />
               {!restaurant.is_active ? (
-                <span className="absolute left-3 top-3 pill bg-white text-chilli">Closed</span>
+                <span className="absolute left-3 top-3 pill bg-surface text-chilli">Closed</span>
               ) : null}
             </div>
 
@@ -192,8 +192,8 @@ export default function AdminRestaurants() {
       {/* ------------------------------ editor ------------------------------ */}
       {open ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-card bg-white shadow-lift">
-            <header className="sticky top-0 flex items-center justify-between border-b border-hairline bg-white px-6 py-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-card bg-surface shadow-lift">
+            <header className="sticky top-0 flex items-center justify-between border-b border-hairline bg-surface px-6 py-4">
               <h2 className="font-display text-lg font-semibold text-ink">
                 {editing ? `Edit ${editing.name}` : 'Add a restaurant'}
               </h2>

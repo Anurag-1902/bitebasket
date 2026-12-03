@@ -21,7 +21,7 @@ export default function RestaurantCard({ restaurant }: { restaurant: Restaurant 
         </div>
         {!restaurant.is_active ? (
           <div className="absolute inset-0 grid place-items-center bg-ink/55">
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">
+            <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink">
               Currently closed
             </span>
           </div>

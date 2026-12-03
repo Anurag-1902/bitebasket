@@ -53,11 +53,13 @@ export default function RestaurantDetail() {
       {/* ----------------------------- banner ----------------------------- */}
       <div className="relative h-56 overflow-hidden bg-sand sm:h-72">
         <FoodArt imageKey={restaurant.image_key} name={restaurant.name} />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/20 to-transparent" />
+        {/* Fixed dark scrim in both themes: white title/subtitle sit on it,
+            so it must darken the image regardless of the active appearance. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
         <div className="shell absolute inset-x-0 bottom-0 pb-6">
           <Link
             to="/restaurants"
-            className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-white"
+            className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
             All restaurants
@@ -94,7 +96,7 @@ export default function RestaurantDetail() {
             label={`${rupees(restaurant.price_for_two)} for two`}
           />
           {!restaurant.is_active ? (
-            <span className="pill bg-red-50 text-chilli">Closed right now</span>
+            <span className="pill bg-danger-soft text-chilli">Closed right now</span>
           ) : null}
         </div>
 
@@ -186,7 +188,7 @@ export default function RestaurantDetail() {
 
       {/* --------------------------- basket bar --------------------------- */}
       {cartCount > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-white/95 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface/95 backdrop-blur">
           <div className="shell flex items-center justify-between gap-4 py-3.5">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-carrot-light text-carrot-dark">

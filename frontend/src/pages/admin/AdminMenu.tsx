@@ -149,7 +149,7 @@ export default function AdminMenu() {
                       }`}
                     >
                       <span
-                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-all ${
                           item.is_available ? 'left-[1.375rem]' : 'left-0.5'
                         }`}
                       />
@@ -169,7 +169,7 @@ export default function AdminMenu() {
                         type="button"
                         onClick={() => remove.mutate({ itemId: item.id, restaurantId })}
                         aria-label={`Delete ${item.name}`}
-                        className="grid h-8 w-8 place-items-center rounded-full text-slate transition hover:bg-red-50 hover:text-chilli"
+                        className="grid h-8 w-8 place-items-center rounded-full text-slate transition hover:bg-danger-soft hover:text-chilli"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden />
                       </button>
@@ -192,8 +192,8 @@ export default function AdminMenu() {
       {/* ------------------------------ editor ------------------------------ */}
       {open ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-card bg-white shadow-lift">
-            <header className="sticky top-0 flex items-center justify-between border-b border-hairline bg-white px-6 py-4">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-card bg-surface shadow-lift">
+            <header className="sticky top-0 flex items-center justify-between border-b border-hairline bg-surface px-6 py-4">
               <h2 className="font-display text-lg font-semibold text-ink">
                 {editing ? `Edit ${editing.name}` : 'Add a dish'}
               </h2>

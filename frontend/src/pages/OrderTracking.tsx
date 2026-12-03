@@ -25,6 +25,15 @@ import { errorMessage } from '../lib/api'
 import { dateTime, rupees, statusLabel } from '../lib/format'
 import type { Payment } from '../types'
 
+/** Common reasons, offered so the recorded cancel reason is meaningful. */
+const CANCEL_REASONS = [
+  'Changed my mind',
+  'Ordered by mistake',
+  'Taking too long',
+  'Wrong address or items',
+  'Found it cheaper elsewhere',
+]
+
 export default function OrderTracking() {
   const { orderId } = useParams()
   const location = useLocation()
@@ -38,6 +47,11 @@ export default function OrderTracking() {
 
   const [showSaga, setShowSaga] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
+  // Cancellation fires refunds and releases the rider, so it is deliberately
+  // two steps: the button arms a confirmation panel rather than cancelling
+  // outright. The reason the customer picks is the one recorded on the order.
+  const [confirming, setConfirming] = useState(false)
+  const [reason, setReason] = useState(CANCEL_REASONS[0])
 
   if (isLoading) return <LoadingBlock label="Fetching your order" />
 
@@ -59,7 +73,8 @@ export default function OrderTracking() {
   async function cancelOrder() {
     setCancelError(null)
     try {
-      await cancel.mutateAsync({ orderId: order!.id, reason: 'Cancelled by customer' })
+      await cancel.mutateAsync({ orderId: order!.id, reason })
+      setConfirming(false)
     } catch (err) {
       setCancelError(errorMessage(err, 'That order could not be cancelled.'))
     }
@@ -100,7 +115,7 @@ export default function OrderTracking() {
       ) : null}
 
       {order.status === 'PENDING_PAYMENT' ? (
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="mt-5 rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn">
           Waiting for the payment service to confirm. This page updates on its
           own — the confirmation arrives as an event, not in the response to
           your click.
@@ -239,9 +254,9 @@ export default function OrderTracking() {
                               step.status === 'DONE'
                                 ? 'bg-leaf-light text-leaf'
                                 : step.status === 'COMPENSATED'
-                                  ? 'bg-amber-50 text-amber-700'
+                                  ? 'bg-warn-soft text-warn'
                                   : step.status === 'FAILED'
-                                    ? 'bg-red-50 text-chilli'
+                                    ? 'bg-danger-soft text-chilli'
                                     : 'bg-sand text-slate'
                             }`}
                           >
@@ -317,19 +332,71 @@ export default function OrderTracking() {
           {cancellable ? (
             <div className="card p-5">
               {cancelError ? <ErrorNote message={cancelError} className="mb-3" /> : null}
-              <button
-                type="button"
-                onClick={cancelOrder}
-                disabled={cancel.isPending}
-                className="btn-danger w-full"
-              >
-                <Ban className="h-4 w-4" aria-hidden />
-                {cancel.isPending ? 'Cancelling…' : 'Cancel this order'}
-              </button>
-              <p className="mt-2 text-center text-[11px] leading-relaxed text-slate">
-                Cancelling runs the saga's compensations: an online payment is
-                refunded and the rider is released.
-              </p>
+
+              {confirming ? (
+                <div className="animate-fade-up">
+                  <p className="text-sm font-semibold text-ink">Cancel this order?</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate">
+                    This runs the saga's compensations: an online payment is refunded
+                    and the rider is released. It cannot be undone.
+                  </p>
+
+                  <label className="label mt-4" htmlFor="cancel-reason">
+                    Reason
+                  </label>
+                  <select
+                    id="cancel-reason"
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                    className="select"
+                    disabled={cancel.isPending}
+                  >
+                    {CANCEL_REASONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={cancelOrder}
+                      disabled={cancel.isPending}
+                      className="btn-danger flex-1"
+                    >
+                      <Ban className="h-4 w-4" aria-hidden />
+                      {cancel.isPending ? 'Cancelling…' : 'Yes, cancel'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirming(false)}
+                      disabled={cancel.isPending}
+                      className="btn-secondary"
+                    >
+                      Keep order
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelError(null)
+                      setConfirming(true)
+                    }}
+                    className="btn-danger w-full"
+                  >
+                    <Ban className="h-4 w-4" aria-hidden />
+                    Cancel this order
+                  </button>
+                  <p className="mt-2 text-center text-[11px] leading-relaxed text-slate">
+                    Still cancellable while the order is pending, confirmed or being
+                    prepared — not once it is out for delivery.
+                  </p>
+                </>
+              )}
             </div>
           ) : (
             <div className="card p-5 text-center">

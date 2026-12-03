@@ -82,7 +82,7 @@ export default function Cart() {
                   type="button"
                   onClick={() => remove(line.menu_item_id)}
                   aria-label={`Remove ${line.name}`}
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate transition hover:bg-red-50 hover:text-chilli"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate transition hover:bg-danger-soft hover:text-chilli"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </button>

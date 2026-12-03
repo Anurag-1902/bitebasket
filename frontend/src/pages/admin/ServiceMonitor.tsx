@@ -158,7 +158,7 @@ export default function ServiceMonitor() {
                     service.status === 'up'
                       ? 'border-l-leaf'
                       : service.status === 'degraded'
-                        ? 'border-l-amber-400'
+                        ? 'border-l-warn-solid'
                         : 'border-l-chilli'
                   }`}
                 >
@@ -174,8 +174,8 @@ export default function ServiceMonitor() {
                         service.status === 'up'
                           ? 'bg-leaf-light text-leaf'
                           : service.status === 'degraded'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-red-50 text-chilli'
+                            ? 'bg-warn-soft text-warn'
+                            : 'bg-danger-soft text-chilli'
                       }`}
                     >
                       {service.status === 'up' ? (

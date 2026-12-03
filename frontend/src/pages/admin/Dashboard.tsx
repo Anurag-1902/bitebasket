@@ -17,7 +17,7 @@ import { dateTime, rupees, statusLabel } from '../../lib/format'
 /* Bar colours, keyed by order status. Deliberately not a chart library:
    eight numbers and a div each is less code than a dependency. */
 const BAR_TONES: Record<string, string> = {
-  PENDING_PAYMENT: 'bg-amber-400',
+  PENDING_PAYMENT: 'bg-warn-solid',
   CONFIRMED: 'bg-leaf',
   PREPARING: 'bg-carrot',
   READY_FOR_PICKUP: 'bg-carrot-dark',
@@ -54,7 +54,7 @@ export default function Dashboard() {
 
       {/* A service being down degrades the view instead of breaking it. */}
       {data.unavailable.length > 0 ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="flex items-start gap-2.5 rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>
             <strong className="font-semibold">

@@ -20,6 +20,26 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      Set the theme class before the first paint so there is no flash of the
+      wrong appearance. Mirrors the logic in src/store/theme.ts: an explicit
+      saved choice wins, otherwise follow the operating system.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bitebasket.theme')
+          var dark =
+            saved === 'dark' ||
+            (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          if (dark) root.classList.add('dark')
+          root.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (e) {
+          /* localStorage blocked (private mode): fall back to light. */
+        }
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

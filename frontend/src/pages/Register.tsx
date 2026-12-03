@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import FoodArt from '../components/FoodArt'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 import { ErrorNote, Field } from '../components/ui'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../store/auth'
@@ -41,7 +42,8 @@ export default function Register() {
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <div className="relative grid min-h-dvh lg:grid-cols-2">
+      <ThemeToggle className="absolute right-4 top-4 z-10" />
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-md">
           <Link to="/" className="inline-block">

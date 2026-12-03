@@ -3,8 +3,58 @@
 @tailwind utilities;
 
 @layer base {
+  /* ---------------------------------------------------------------- */
+  /*  Theme tokens. Each colour is an "R G B" triple so Tailwind can   */
+  /*  apply it at any opacity via rgb(var(--x) / <alpha-value>).       */
+  /*  Light values sit on :root; .dark overrides only what changes.    */
+  /*  Dark is not an inversion — surfaces use a warm base + elevated   */
+  /*  pair for depth, foregrounds brighten, and every border stays     */
+  /*  visible, per the dark-mode review guidance.                      */
+  /* ---------------------------------------------------------------- */
   :root {
-    color-scheme: light; /* light theme only, as specified */
+    --c-bg: 255 253 248; /*          cream page background            */
+    --c-surface: 255 255 255; /*     cards, inputs, elevated surfaces */
+    --c-surface-2: 249 244 236; /*   sand, sunken surfaces            */
+    --c-text: 37 37 37; /*           ink                              */
+    --c-text-muted: 117 117 117; /*  slate                            */
+    --c-border: 234 231 225; /*      hairline                         */
+    --c-primary: 232 121 62; /*      carrot                           */
+    --c-primary-strong: 209 101 40; /* carrot-dark (hover)            */
+    --c-primary-soft: 251 238 229; /*  carrot-light (tint)            */
+    --c-leaf: 80 122 88; /*          leaf                             */
+    --c-leaf-soft: 234 241 235; /*   leaf-light                       */
+    --c-danger: 192 57 43; /*        chilli                           */
+    --c-danger-soft: 254 242 242; /* red-50                           */
+    --c-danger-line: 254 202 202; /* red-200                          */
+    --c-warn: 180 83 9; /*           amber-700                        */
+    --c-warn-soft: 255 251 235; /*   amber-50                         */
+    --c-warn-line: 253 230 138; /*   amber-200                        */
+    --c-warn-solid: 251 191 36; /*   amber-400 (status dot)           */
+    --c-shadow: 37 37 37; /*         shadow tint                      */
+    color-scheme: light;
+  }
+
+  .dark {
+    --c-bg: 21 18 14; /*             warm near-black base             */
+    --c-surface: 33 29 23; /*        elevated card                    */
+    --c-surface-2: 43 38 31; /*      sunken surface                   */
+    --c-text: 245 241 234; /*        soft off-white (not pure white)  */
+    --c-text-muted: 169 162 152; /*  warm grey, still >=4.5:1         */
+    --c-border: 56 50 42; /*         visible divider on dark          */
+    --c-primary: 240 138 78; /*      brighter carrot for dark         */
+    --c-primary-strong: 245 160 108; /* lighter on hover in dark      */
+    --c-primary-soft: 58 42 30; /*   dark carrot tint                 */
+    --c-leaf: 125 168 134; /*        brighter leaf                    */
+    --c-leaf-soft: 38 51 42; /*      dark leaf tint                   */
+    --c-danger: 224 104 92; /*       brighter chilli                  */
+    --c-danger-soft: 52 28 26; /*    dark danger surface              */
+    --c-danger-line: 92 48 44; /*    dark danger border               */
+    --c-warn: 240 190 110; /*        warm amber text on dark          */
+    --c-warn-soft: 48 38 22; /*      dark warn surface                */
+    --c-warn-line: 92 72 36; /*      dark warn border                 */
+    --c-warn-solid: 245 190 90; /*   status dot                       */
+    --c-shadow: 0 0 0; /*            pure-black shadow reads on dark   */
+    color-scheme: dark;
   }
 
   html {
@@ -16,19 +66,43 @@
     @apply bg-cream text-ink font-sans antialiased;
   }
 
+  /* The whole surface cross-fades on theme change rather than snapping. */
+  body,
+  .card,
+  .input,
+  .select,
+  .chip,
+  .table-wrap {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+
   h1,
   h2,
   h3 {
     @apply font-display tracking-tight;
   }
 
-  /* A visible focus ring everywhere, in the accent colour. */
   :focus-visible {
     @apply outline-none ring-2 ring-carrot ring-offset-2 ring-offset-cream;
   }
 
   ::selection {
     @apply bg-carrot-light text-carrot-dark;
+  }
+
+  /* Honour the OS reduced-motion setting: kill transitions and animations. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -48,7 +122,7 @@
 
   /* ----------------------------- cards ---------------------------- */
   .card {
-    @apply rounded-card border border-hairline bg-white shadow-card;
+    @apply rounded-card border border-hairline bg-surface shadow-card;
   }
 
   .card-hover {
@@ -67,7 +141,7 @@
   }
 
   .btn-secondary {
-    @apply btn border border-hairline bg-white text-ink hover:border-carrot hover:text-carrot-dark;
+    @apply btn border border-hairline bg-surface text-ink hover:border-carrot hover:text-carrot-dark;
   }
 
   .btn-ghost {
@@ -75,7 +149,7 @@
   }
 
   .btn-danger {
-    @apply btn border border-red-200 bg-white text-chilli hover:bg-red-50;
+    @apply btn border border-danger-line bg-danger-soft text-chilli hover:brightness-95;
   }
 
   .btn-sm {
@@ -88,13 +162,13 @@
   }
 
   .input {
-    @apply w-full rounded-xl border border-hairline bg-white px-4 py-2.5 text-sm text-ink
+    @apply w-full rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm text-ink
            placeholder:text-slate/70 focus:border-carrot focus:outline-none
            focus:ring-2 focus:ring-carrot/20;
   }
 
   .select {
-    @apply input appearance-none bg-white pr-10;
+    @apply input appearance-none bg-surface pr-10;
   }
 
   /* ----------------------------- pills ---------------------------- */
@@ -105,7 +179,7 @@
 
   .chip {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border
-           border-hairline bg-white px-3.5 py-1.5 text-sm font-medium text-slate
+           border-hairline bg-surface px-3.5 py-1.5 text-sm font-medium text-slate
            transition hover:border-carrot hover:text-carrot-dark;
   }
 
@@ -115,12 +189,12 @@
 
   /* --------------------------- skeletons -------------------------- */
   .skeleton {
-    @apply animate-shimmer rounded-lg bg-sand;
+    @apply animate-shimmer rounded-lg;
     background-image: linear-gradient(
       90deg,
-      theme('colors.sand') 0%,
-      #fff 40%,
-      theme('colors.sand') 80%
+      rgb(var(--c-surface-2)) 0%,
+      rgb(var(--c-surface)) 40%,
+      rgb(var(--c-surface-2)) 80%
     );
     background-size: 480px 100%;
     background-repeat: no-repeat;
@@ -128,7 +202,7 @@
 
   /* -------------------- admin table conventions ------------------- */
   .table-wrap {
-    @apply overflow-x-auto rounded-card border border-hairline bg-white;
+    @apply overflow-x-auto rounded-card border border-hairline bg-surface;
   }
 
   .table {
@@ -149,11 +223,16 @@
   }
 }
 
-/* A single decorative flourish, used behind the hero. */
+/* A single decorative flourish behind the hero; dimmer in dark. */
 .hero-glow {
   background:
-    radial-gradient(60% 70% at 85% 25%, rgba(232, 121, 62, 0.14) 0%, transparent 60%),
-    radial-gradient(45% 55% at 10% 85%, rgba(80, 122, 88, 0.1) 0%, transparent 65%);
+    radial-gradient(60% 70% at 85% 25%, rgb(var(--c-primary) / 0.14) 0%, transparent 60%),
+    radial-gradient(45% 55% at 10% 85%, rgb(var(--c-leaf) / 0.1) 0%, transparent 65%);
+}
+.dark .hero-glow {
+  background:
+    radial-gradient(60% 70% at 85% 25%, rgb(var(--c-primary) / 0.1) 0%, transparent 60%),
+    radial-gradient(45% 55% at 10% 85%, rgb(var(--c-leaf) / 0.12) 0%, transparent 65%);
 }
 
 /* Hide scrollbars on the horizontal category rail without losing scroll. */

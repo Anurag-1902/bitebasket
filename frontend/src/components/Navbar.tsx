@@ -17,6 +17,7 @@ import { useAuth } from '../store/auth'
 import { useCart } from '../store/cart'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
+import ThemeToggle from './ThemeToggle'
 
 /* The delivery location is a display-level choice in this project: the
    catalogue is Bengaluru-wide, so switching areas filters nothing yet.
@@ -69,7 +70,7 @@ export default function Navbar() {
         </Link>
 
         {/* location selector */}
-        <label className="hidden shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-2 text-sm lg:flex">
+        <label className="hidden shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-2 text-sm lg:flex">
           <MapPin className="h-4 w-4 text-carrot" aria-hidden />
           <span className="sr-only">Delivery area</span>
           <select
@@ -113,6 +114,8 @@ export default function Navbar() {
             Orders
           </NavLink>
 
+          <ThemeToggle />
+
           <NotificationBell signedIn={Boolean(user)} />
 
           <Link
@@ -134,7 +137,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setAccountOpen((value) => !value)}
                 aria-expanded={accountOpen}
-                className="flex items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-1.5 pr-3 text-sm font-medium text-ink transition hover:border-carrot"
+                className="flex items-center gap-2 rounded-full border border-hairline bg-surface py-1.5 pl-1.5 pr-3 text-sm font-medium text-ink transition hover:border-carrot"
               >
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-carrot-light text-xs font-bold text-carrot-dark">
                   {user.full_name.charAt(0).toUpperCase()}
@@ -146,7 +149,7 @@ export default function Navbar() {
               </button>
 
               {accountOpen ? (
-                <div className="absolute right-0 z-50 mt-2 w-56 animate-fade-up overflow-hidden rounded-card border border-hairline bg-white shadow-lift">
+                <div className="absolute right-0 z-50 mt-2 w-56 animate-fade-up overflow-hidden rounded-card border border-hairline bg-surface shadow-lift">
                   <div className="border-b border-hairline px-4 py-3">
                     <p className="truncate text-sm font-semibold text-ink">{user.full_name}</p>
                     <p className="truncate text-xs text-slate">{user.email}</p>
@@ -178,7 +181,7 @@ export default function Navbar() {
                       setAccountOpen(false)
                       navigate('/')
                     }}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-chilli transition hover:bg-red-50"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-chilli transition hover:bg-danger-soft"
                   >
                     <LogOut className="h-4 w-4" aria-hidden />
                     Sign out
@@ -206,7 +209,7 @@ export default function Navbar() {
 
       {/* mobile drawer */}
       {menuOpen ? (
-        <div className="border-t border-hairline bg-white px-4 py-4 sm:hidden">
+        <div className="border-t border-hairline bg-surface px-4 py-4 sm:hidden">
           <form onSubmit={submitSearch}>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" aria-hidden />
