@@ -1,4 +1,4 @@
-import { ArrowRight, BadgePercent, Bike, ChefHat, Search, ShoppingBag, Timer } from 'lucide-react'
+import { ArrowRight, Bike, ChefHat, Search, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -257,40 +257,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --------------------------- how it works ------------------------- */}
-      <section className="border-y border-hairline bg-sand/60">
-        <div className="shell py-14">
-          <h2 className="section-title text-center">How it works</h2>
-          <p className="section-subtitle text-center">Four steps, about half an hour.</p>
-
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <Step
-              index="1"
-              icon={<Search className="h-5 w-5" aria-hidden />}
-              title="Find a kitchen"
-              body="Search a dish or browse by category, then pick a restaurant."
-            />
-            <Step
-              index="2"
-              icon={<ShoppingBag className="h-5 w-5" aria-hidden />}
-              title="Fill your basket"
-              body="Add dishes and adjust quantities. One restaurant per basket."
-            />
-            <Step
-              index="3"
-              icon={<BadgePercent className="h-5 w-5" aria-hidden />}
-              title="Pay your way"
-              body="Pay online, or choose cash on delivery and settle at the door."
-            />
-            <Step
-              index="4"
-              icon={<Bike className="h-5 w-5" aria-hidden />}
-              title="Track it in"
-              body="Watch the order move from confirmed to out for delivery."
-            />
-          </ol>
-        </div>
-      </section>
     </>
   )
 }
@@ -323,30 +289,5 @@ function Offer({
       <h3 className="mt-3 font-display text-lg font-semibold">{title}</h3>
       <p className={`mt-1 text-sm ${tone === 'sand' ? 'text-slate' : 'text-white/85'}`}>{body}</p>
     </article>
-  )
-}
-
-function Step({
-  index,
-  icon,
-  title,
-  body,
-}: {
-  index: string
-  icon: React.ReactNode
-  title: string
-  body: string
-}) {
-  return (
-    <li className="relative">
-      <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-surface text-carrot shadow-card">
-          {icon}
-        </span>
-        <span className="font-display text-3xl font-bold text-hairline">{index}</span>
-      </div>
-      <h3 className="mt-4 font-display text-base font-semibold text-ink">{title}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-slate">{body}</p>
-    </li>
   )
 }
