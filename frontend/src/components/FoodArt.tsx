@@ -1,19 +1,20 @@
 /**
- * Original flat illustrations, one per food type.
+ * Food imagery, one per food type.
  *
- * Why drawn rather than photographed: stock photos of Indian dishes are
- * either licensed or hotlinked, and a hotlinked image is a broken image in
- * the middle of an evaluation. These are vector, original, about 1 KB each,
- * ship inside the bundle and cannot fail to load. They also keep the
- * palette consistent, which photography never does.
+ * Keys listed in PHOTO_KEYS render a real photograph shipped locally at
+ * `public/images/food/<key>.jpg` (no hotlinking, so nothing can 404 mid
+ * demo). Every other key, and any photo that fails to load, falls back to
+ * an original flat illustration drawn below — vector, ~1 KB, always loads,
+ * and consistent with the palette.
  *
- * To use real photography instead, drop files at
- * `public/images/food/<key>.jpg` and set USE_PHOTOS to true below; the
- * component falls back to the drawing if a file is missing.
+ * To add a photo for another key: drop `public/images/food/<key>.jpg` and
+ * add that key to PHOTO_KEYS.
  */
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 
-const USE_PHOTOS = false
+/** Keys that have a real photo on disk. The rest use the drawing. */
+const PHOTO_KEYS = new Set<FoodKey>(['biryani', 'dosa', 'beverage', 'dessert'])
 
 /** Keys the restaurant service stores in `image_key`. */
 export type FoodKey =
@@ -270,19 +271,18 @@ type Props = {
 
 export default function FoodArt({ imageKey, name, className = '' }: Props) {
   const key: FoodKey = isFoodKey(imageKey) ? imageKey : FALLBACK
+  // A photo that 404s or fails to decode flips this, and the drawing for the
+  // same key renders instead — so a missing file is never a broken image.
+  const [photoFailed, setPhotoFailed] = useState(false)
 
-  if (USE_PHOTOS) {
+  if (PHOTO_KEYS.has(key) && !photoFailed) {
     return (
       <img
         src={`/images/food/${key}.jpg`}
         alt={name}
         loading="lazy"
         className={`h-full w-full object-cover ${className}`}
-        onError={(event) => {
-          // Swap a missing photo for the drawing rather than showing a
-          // broken-image icon.
-          event.currentTarget.style.display = 'none'
-        }}
+        onError={() => setPhotoFailed(true)}
       />
     )
   }
